@@ -4,7 +4,6 @@ set -e
 DATA=/data
 mkdir -p $DATA
 
-# Process only on first boot (skipped once files exist on the disk)
 if [ ! -f $DATA/map.osrm.mldgr ]; then
   echo "Downloading PBF..."
   wget -O $DATA/map.osm.pbf "$PBF_URL"
