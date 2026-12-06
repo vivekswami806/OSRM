@@ -1,8 +1,11 @@
 FROM ghcr.io/project-osrm/osrm-backend:latest
 
-RUN apt-get update && apt-get install -y wget && rm -rf /var/lib/apt/lists/*
+WORKDIR /data
+COPY map.osm.pbf /data/map.osm.pbf
 
-COPY start.sh /start.sh
-RUN chmod +x /start.sh
+RUN osrm-extract -p /opt/car.lua /data/map.osm.pbf && \
+    osrm-partition /data/map.osrm && \
+    osrm-customize /data/map.osrm && \
+    rm /data/map.osm.pbf
 
-CMD ["/start.sh"]
+CMD osrm-routed --algorithm mld --ip 0.0.0.0 --port ${PORT:-5000} /data/map.osrm
